@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101c29">
-  <meta name="description" content="A little Christmas adventure, made just for you.">
+  <meta name="description" content="A first-person Christmas Eve adventure, made just for you.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%3C/text%3E%3C/svg%3E">
   <title>North Pole Night Shift</title>
   <style>
@@ -16,40 +16,24 @@
       --ink: #f7f5ec;
       --muted: #c4cfce;
       --gold: #f3cb78;
-      --red: #d97165;
-      --pine: #173c3b;
-      --glass: rgb(12 25 36 / 72%);
+      --glass: rgb(12 25 36 / 76%);
     }
 
     * { box-sizing: border-box; }
-
     html, body { width: 100%; min-width: 320px; min-height: 100%; margin: 0; }
-
-    body {
-      min-height: 100svh;
-      overflow: hidden;
-      color: var(--ink);
-      background: #101c29;
-    }
-
+    body { min-height: 100svh; overflow: hidden; color: var(--ink); background: #101c29; }
     button { font: inherit; }
 
-    .world, #scene {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    #scene { display: block; }
+    .world, #scene { position: fixed; inset: 0; width: 100%; height: 100%; }
+    #scene { display: block; touch-action: none; }
 
     .vignette {
       position: fixed;
-      inset: 0;
       z-index: 1;
+      inset: 0;
       pointer-events: none;
-      background: linear-gradient(180deg, rgb(9 17 26 / 39%), transparent 27%, transparent 68%, rgb(10 19 27 / 21%)),
-        radial-gradient(ellipse at center, transparent 38%, rgb(8 15 23 / 32%) 100%);
+      background: linear-gradient(180deg, rgb(9 17 26 / 35%), transparent 26%, transparent 68%, rgb(10 19 27 / 28%)),
+        radial-gradient(ellipse at center, transparent 38%, rgb(8 15 23 / 31%) 100%);
     }
 
     .topbar {
@@ -60,26 +44,26 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 26px clamp(18px, 4vw, 58px);
+      padding: 22px clamp(16px, 4vw, 54px);
       pointer-events: none;
     }
 
     .wordmark, .top-note {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       color: #f5f2e8;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 750;
-      letter-spacing: .16em;
+      letter-spacing: .15em;
       text-transform: uppercase;
       text-shadow: 0 2px 12px rgb(0 0 0 / 35%);
     }
 
     .mark {
       display: grid;
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       place-items: center;
       border: 1px solid rgb(243 203 120 / 48%);
       border-radius: 50%;
@@ -87,73 +71,54 @@
       font-size: 17px;
     }
 
-    .top-note { color: #d3ddda; font-size: 10px; }
-    .top-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #a7d6bb; box-shadow: 0 0 12px #a7d6bb; }
+    .top-note { color: #d3ddda; font-size: 9px; }
+    .top-note::before { width: 6px; height: 6px; border-radius: 50%; content: ""; background: #a7d6bb; box-shadow: 0 0 12px #a7d6bb; }
 
     .hud {
       position: fixed;
       z-index: 3;
-      top: 90px;
+      top: 76px;
       left: 50%;
       display: none;
       align-items: center;
-      gap: 17px;
-      padding: 11px 16px;
+      gap: 14px;
+      max-width: calc(100vw - 24px);
+      padding: 10px 15px;
       transform: translateX(-50%);
-      border: 1px solid rgb(240 246 242 / 14%);
+      border: 1px solid rgb(240 246 242 / 15%);
       border-radius: 999px;
       background: var(--glass);
       box-shadow: 0 12px 40px rgb(0 0 0 / 18%);
       backdrop-filter: blur(12px);
-    }
-
-    .hud.active { display: flex; }
-
-    .hud-label {
-      color: #c8d3d1;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .13em;
-      text-transform: uppercase;
       white-space: nowrap;
     }
 
-    .score { display: flex; gap: 6px; }
-    .pip {
-      width: 10px;
-      height: 10px;
-      border: 1px solid rgb(243 203 120 / 65%);
-      border-radius: 50%;
-      background: transparent;
-      transition: background .2s, box-shadow .2s;
-    }
-
-    .pip.lit { background: var(--gold); box-shadow: 0 0 12px rgb(243 203 120 / 75%); }
+    .hud.active { display: flex; }
+    .hud-label { color: #c8d3d1; font-size: 9px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .hud-progress { color: var(--gold); font-size: 11px; font-weight: 750; }
+    .hud-divider { width: 1px; height: 17px; background: rgb(255 255 255 / 20%); }
+    .pip-row { display: flex; gap: 5px; }
+    .pip { width: 8px; height: 8px; border: 1px solid rgb(243 203 120 / 70%); border-radius: 50%; }
+    .pip.lit { background: var(--gold); box-shadow: 0 0 10px rgb(243 203 120 / 75%); }
 
     .aim {
       position: fixed;
       z-index: 2;
-      display: none;
-      width: 30px;
-      height: 30px;
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      border: 1px solid rgb(255 255 255 / 90%);
-      border-radius: 50%;
-      box-shadow: 0 0 0 5px rgb(255 255 255 / 10%), 0 1px 5px rgb(0 0 0 / 30%);
-    }
-
-    .aim::before, .aim::after {
-      position: absolute;
       top: 50%;
       left: 50%;
-      content: "";
-      background: white;
+      display: none;
+      width: 24px;
+      height: 24px;
       transform: translate(-50%, -50%);
+      border: 1px solid rgb(255 255 255 / 88%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 5px rgb(255 255 255 / 10%), 0 1px 5px rgb(0 0 0 / 35%);
+      pointer-events: none;
     }
 
-    .aim::before { width: 2px; height: 7px; }
-    .aim::after { width: 7px; height: 2px; }
+    .aim::before, .aim::after { position: absolute; top: 50%; left: 50%; content: ""; background: white; transform: translate(-50%, -50%); }
+    .aim::before { width: 2px; height: 6px; }
+    .aim::after { width: 6px; height: 2px; }
     .aim.active { display: block; }
 
     .overlay {
@@ -162,21 +127,23 @@
       inset: 0;
       display: grid;
       place-items: center;
-      padding: 96px 20px 34px;
-      transition: opacity .55s ease, visibility .55s ease;
+      overflow-y: auto;
+      padding: 82px 20px 36px;
       background: linear-gradient(90deg, rgb(8 17 26 / 18%), transparent 75%);
+      transition: opacity .45s ease, visibility .45s ease;
     }
 
     .overlay.hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+    #gift { background: rgb(8 17 26 / 64%); }
+    #arrival { align-items: end; padding-top: 70px; padding-bottom: 78px; background: transparent; }
 
     .intro-card {
-      width: min(610px, 100%);
-      margin-right: auto;
-      margin-left: clamp(0px, 8vw, 130px);
-      padding: clamp(25px, 5vw, 56px);
+      width: min(600px, 100%);
+      margin: auto auto auto clamp(0px, 8vw, 125px);
+      padding: clamp(24px, 5vw, 54px);
       border: 1px solid rgb(242 240 226 / 17%);
       border-radius: 5px;
-      background: linear-gradient(135deg, rgb(12 27 38 / 89%), rgb(15 31 39 / 75%));
+      background: linear-gradient(135deg, rgb(12 27 38 / 91%), rgb(15 31 39 / 79%));
       box-shadow: 0 32px 100px rgb(0 0 0 / 28%);
       backdrop-filter: blur(15px);
     }
@@ -185,77 +152,62 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 0 0 17px;
+      margin: 0 0 16px;
       color: var(--gold);
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       letter-spacing: .2em;
       text-transform: uppercase;
     }
 
-    .eyebrow::before { width: 24px; height: 1px; content: ""; background: currentColor; }
-
+    .eyebrow::before { width: 23px; height: 1px; content: ""; background: currentColor; }
     h1, h2, p { margin-top: 0; }
 
     h1 {
       max-width: 490px;
-      margin-bottom: 16px;
+      margin-bottom: 15px;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(48px, 7vw, 82px);
+      font-size: clamp(46px, 7vw, 78px);
       font-weight: 400;
       letter-spacing: -.055em;
       line-height: .96;
     }
 
     h1 span { color: var(--gold); font-style: italic; }
+    .intro-copy { max-width: 430px; margin-bottom: 24px; color: #d1d9d5; font-size: 14px; line-height: 1.7; }
+    .action-row { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
 
-    .intro-copy {
-      max-width: 405px;
-      margin-bottom: 28px;
-      color: #d1d9d5;
-      font-size: 15px;
-      line-height: 1.7;
-    }
-
-    .action-row { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; }
-
-    .primary, .secondary {
-      min-height: 50px;
-      padding: 0 22px;
+    .primary, .secondary, .interact, .throw-button {
+      min-height: 48px;
+      padding: 0 20px;
       border: 0;
       border-radius: 3px;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: .09em;
+      letter-spacing: .08em;
       text-transform: uppercase;
       transition: transform .18s, background .18s, box-shadow .18s;
+      touch-action: manipulation;
     }
 
-    .primary {
-      color: #1c2927;
-      background: var(--gold);
-      box-shadow: 0 8px 24px rgb(243 203 120 / 18%);
-    }
-
+    .primary { color: #1c2927; background: var(--gold); box-shadow: 0 8px 24px rgb(243 203 120 / 18%); }
     .primary:hover { transform: translateY(-2px); background: #ffda8d; box-shadow: 0 12px 30px rgb(243 203 120 / 28%); }
-    .primary:focus-visible, .secondary:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+    .primary:focus-visible, .secondary:focus-visible, .interact:focus-visible, .throw-button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
     .secondary { border: 1px solid rgb(255 255 255 / 28%); color: var(--ink); background: rgb(255 255 255 / 6%); }
     .secondary:hover { background: rgb(255 255 255 / 13%); }
-
-    .key-hint { color: #becac7; font-size: 11px; }
-    .key-hint kbd { padding: 3px 6px; border: 1px solid rgb(255 255 255 / 25%); border-radius: 3px; color: white; font: inherit; }
+    .key-hint { color: #becac7; font-size: 10px; line-height: 1.5; }
 
     .bottom-note {
       position: fixed;
       z-index: 3;
-      right: clamp(18px, 4vw, 58px);
-      bottom: 26px;
-      left: clamp(18px, 4vw, 58px);
+      right: clamp(16px, 4vw, 54px);
+      bottom: 22px;
+      left: clamp(16px, 4vw, 54px);
       display: flex;
       justify-content: space-between;
       color: rgb(241 244 237 / 76%);
-      font-size: 10px;
+      font-size: 9px;
       letter-spacing: .12em;
       text-transform: uppercase;
       text-shadow: 0 2px 10px rgb(0 0 0 / 40%);
@@ -265,55 +217,62 @@
     .message {
       position: fixed;
       z-index: 3;
-      top: 22%;
+      top: 21%;
       left: 50%;
       max-width: calc(100vw - 32px);
-      padding: 12px 20px;
+      padding: 11px 17px;
       transform: translate(-50%, -10px);
       border: 1px solid rgb(255 255 255 / 17%);
       border-radius: 3px;
       color: #fff9e9;
-      background: rgb(13 27 37 / 82%);
+      background: rgb(13 27 37 / 86%);
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(18px, 3vw, 26px);
+      font-size: clamp(17px, 3vw, 23px);
       text-align: center;
       opacity: 0;
-      transition: opacity .3s, transform .3s;
+      transition: opacity .25s, transform .25s;
       pointer-events: none;
       backdrop-filter: blur(10px);
     }
 
     .message.show { transform: translate(-50%, 0); opacity: 1; }
 
+    .interact {
+      position: fixed;
+      z-index: 3;
+      bottom: 72px;
+      left: 50%;
+      display: none;
+      transform: translateX(-50%);
+      color: #1c2927;
+      background: var(--gold);
+      box-shadow: 0 6px 25px rgb(0 0 0 / 30%);
+    }
+
+    .interact.visible { display: block; }
+    .touch-controls { display: none; }
+
     .arrival-card {
-      width: min(430px, 100%);
-      padding: 34px;
+      width: min(420px, 100%);
+      padding: 31px;
       border: 1px solid rgb(243 203 120 / 35%);
       border-radius: 5px;
-      background: rgb(12 26 36 / 91%);
+      background: rgb(12 26 36 / 93%);
       box-shadow: 0 26px 90px rgb(0 0 0 / 35%);
       text-align: center;
       backdrop-filter: blur(14px);
     }
 
-    .arrival-card .eyebrow { justify-content: center; }
-    .arrival-card h2, .gift-card h2 {
-      margin-bottom: 12px;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(32px, 6vw, 46px);
-      font-weight: 400;
-      letter-spacing: -.035em;
-    }
+    .arrival-card .eyebrow, .gift-wrap > .eyebrow { justify-content: center; }
+    .arrival-card h2, .gift-card h2 { margin-bottom: 11px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(31px, 6vw, 43px); font-weight: 400; letter-spacing: -.035em; }
+    .arrival-card p { margin-bottom: 22px; color: #cad3d0; font-size: 13px; line-height: 1.65; }
+    .gift-wrap { width: min(510px, 100%); margin: auto; text-align: center; }
 
-    .arrival-card p { margin-bottom: 23px; color: #cad3d0; font-size: 14px; line-height: 1.65; }
-
-    .gift-wrap { width: min(550px, 100%); text-align: center; }
-    .gift-wrap > .eyebrow { justify-content: center; }
     .gift-card {
       position: relative;
       overflow: hidden;
-      margin: 25px 0 20px;
-      padding: clamp(25px, 5vw, 42px);
+      margin: 18px 0 14px;
+      padding: clamp(22px, 4vw, 34px);
       border: 1px solid rgb(255 255 255 / 24%);
       border-radius: 8px;
       color: #fff8e9;
@@ -334,34 +293,57 @@
 
     .gift-card::before { top: -135px; right: -40px; }
     .gift-card::after { right: -80px; bottom: -155px; width: 290px; height: 290px; }
-    .card-brand { margin: 0 0 31px; font-size: 11px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
-    .card-amount { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(58px, 12vw, 91px); letter-spacing: -.065em; line-height: .95; }
-    .card-label { margin: 9px 0 30px; color: #ffe4c5; font-size: 12px; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
-    .card-foot { display: flex; justify-content: space-between; gap: 12px; color: rgb(255 245 225 / 78%); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
-    .signature { margin: 0 0 22px; color: #fff4d8; font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-style: italic; }
-    .gift-wrap .secondary { min-height: 42px; }
+    .card-brand { margin: 0 0 24px; font-size: 10px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .card-amount { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(58px, 12vw, 84px); letter-spacing: -.065em; line-height: .95; }
+    .card-label { margin: 8px 0 23px; color: #ffe4c5; font-size: 11px; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
+    .card-foot { display: flex; justify-content: space-between; gap: 12px; color: rgb(255 245 225 / 78%); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .delivery-note { margin: 0 0 12px; color: #e4e9e4; font-size: 12px; line-height: 1.5; }
+    .signature { margin: 0 0 17px; color: #fff4d8; font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-style: italic; }
+    .gift-wrap .secondary { min-height: 40px; }
 
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (pointer: coarse), (max-width: 760px) {
+      .topbar { padding: max(12px, env(safe-area-inset-top)) 15px 0; }
+      .wordmark { gap: 7px; font-size: 8px; letter-spacing: .11em; }
+      .top-note { gap: 6px; font-size: 7px; letter-spacing: .08em; }
+      .mark { width: 27px; height: 27px; font-size: 14px; }
+      .hud { top: 57px; gap: 9px; padding: 8px 11px; }
+      .hud-label { font-size: 8px; }
+      .hud-progress { font-size: 10px; }
+      .pip { width: 7px; height: 7px; }
+      .intro-card { margin: auto 0; padding: 24px 21px; }
+      h1 { font-size: clamp(43px, 12vw, 63px); }
+      .intro-copy { margin-bottom: 18px; font-size: 13px; }
+      .action-row { align-items: flex-start; flex-direction: column; gap: 11px; }
+      .primary { min-height: 46px; }
+      .bottom-note { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; font-size: 7px; letter-spacing: .08em; }
+      .touch-controls.active { position: fixed; z-index: 3; inset: auto 0 max(23px, env(safe-area-inset-bottom)) 0; display: flex; align-items: end; justify-content: space-between; padding: 0 20px; pointer-events: none; }
+      .joystick { position: relative; width: 112px; height: 112px; border: 1px solid rgb(255 255 255 / 37%); border-radius: 50%; background: rgb(9 22 32 / 40%); box-shadow: inset 0 0 25px rgb(255 255 255 / 7%); touch-action: none; pointer-events: auto; }
+      .joystick::before, .joystick::after { position: absolute; top: 50%; left: 50%; content: ""; background: rgb(255 255 255 / 22%); transform: translate(-50%, -50%); }
+      .joystick::before { width: 1px; height: 75%; }
+      .joystick::after { width: 75%; height: 1px; }
+      .stick-knob { position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; transform: translate(-50%, -50%); border: 1px solid rgb(255 255 255 / 58%); border-radius: 50%; background: rgb(233 240 229 / 29%); box-shadow: 0 3px 12px rgb(0 0 0 / 30%); pointer-events: none; }
+      .throw-button { display: none; min-width: 106px; min-height: 56px; padding: 0 14px; border: 1px solid rgb(255 255 255 / 25%); border-radius: 50px; color: #1c2927; background: var(--gold); box-shadow: 0 5px 22px rgb(0 0 0 / 28%); pointer-events: auto; }
+      .throw-button.visible { display: block; }
+      .interact { bottom: 142px; min-height: 44px; padding: 0 17px; }
+      .arrival-card { padding: 26px 21px; }
+      #arrival { padding-bottom: max(88px, env(safe-area-inset-bottom)); }
+      .overlay { padding: max(53px, env(safe-area-inset-top)) 14px max(50px, env(safe-area-inset-bottom)); }
+      .gift-card { margin: 12px 0; padding: 21px; }
+      .card-brand { margin-bottom: 18px; }
+      .card-label { margin-bottom: 18px; }
+      .delivery-note { font-size: 11px; }
+      .signature { margin-bottom: 12px; font-size: 19px; }
     }
 
-    @media (max-width: 680px) {
-      .topbar { padding-top: 18px; }
-      .top-note { font-size: 8px; letter-spacing: .1em; }
-      .wordmark { font-size: 9px; }
-      .mark { width: 30px; height: 30px; }
-      .hud { top: 72px; }
-      .intro-card { margin: auto 0; }
-      .intro-copy { font-size: 14px; }
-      .bottom-note { bottom: 17px; font-size: 8px; }
-      .arrival-card { padding: 27px 22px; }
+    @media (max-height: 540px) and (pointer: coarse) {
+      .overlay { padding-top: 43px; padding-bottom: 40px; }
+      .intro-card { padding: 18px 22px; }
+      .intro-copy { margin-bottom: 12px; }
+      .touch-controls.active { bottom: 10px; }
+      .joystick { width: 85px; height: 85px; }
+      .stick-knob { width: 38px; height: 38px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -370,8 +352,8 @@
   </style>
 </head>
 <body>
-  <main class="world" aria-label="North Pole Night Shift first-person snowball game">
-    <canvas id="scene" aria-hidden="true"></canvas>
+  <main class="world" aria-label="North Pole Night Shift, a first-person Christmas adventure">
+    <canvas id="scene" aria-label="Snowy North Pole scene. Move with WASD or the on-screen joystick, and look around to explore."></canvas>
     <div class="vignette" aria-hidden="true"></div>
 
     <header class="topbar">
@@ -379,25 +361,32 @@
       <div class="top-note">Christmas Eve · 11:58 PM</div>
     </header>
 
-    <div class="hud" id="hud" aria-label="Targets hit">
-      <span class="hud-label">Targets</span>
-      <span class="score" aria-hidden="true">
-        <i class="pip"></i><i class="pip"></i><i class="pip"></i>
-      </span>
-      <span class="sr-only" id="score-text">0 of 3 targets hit</span>
+    <div class="hud" id="hud" aria-live="polite">
+      <span class="hud-label" id="objective-title">Lost presents</span>
+      <span class="hud-divider" aria-hidden="true"></span>
+      <span class="hud-progress" id="objective-progress">0 / 3</span>
+      <span class="pip-row" id="pip-row" aria-hidden="true"><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>
     </div>
 
     <div class="aim" id="aim" aria-hidden="true"></div>
     <div class="message" id="message" role="status" aria-live="polite"></div>
+    <button class="interact" id="interact" type="button" hidden>Interact</button>
+
+    <div class="touch-controls" id="touch-controls" aria-label="Touch controls">
+      <div class="joystick" id="joystick" aria-label="Move joystick" role="application">
+        <span class="stick-knob" id="stick-knob"></span>
+      </div>
+      <button class="throw-button" id="throw-button" type="button">Throw snowball</button>
+    </div>
 
     <section class="overlay" id="intro" aria-labelledby="title">
       <div class="intro-card">
         <p class="eyebrow">A Christmas Eve adventure</p>
         <h1 id="title">The <span>North Pole</span> needs you.</h1>
-        <p class="intro-copy">Santa’s sleigh is running late, and the runway markers have gone dark. Grab a few snowballs, light up the targets, and see who comes to the rescue.</p>
+        <p class="intro-copy">A snowstorm scattered Santa’s last presents and darkened the runway. Explore the clearing, return the gifts, ring the bell, and help Santa get airborne before midnight.</p>
         <div class="action-row">
           <button class="primary" id="play" type="button">Play the adventure <span aria-hidden="true">↗</span></button>
-          <span class="key-hint">Aim with your mouse · click to throw</span>
+          <span class="key-hint">Desktop: WASD + mouse · Mobile: joystick + swipe</span>
         </div>
       </div>
     </section>
@@ -406,7 +395,7 @@
       <div class="arrival-card">
         <p class="eyebrow">Right on time</p>
         <h2 id="arrival-title">The sleigh is here.</h2>
-        <p>Santa’s got room for one more. Climb aboard and let’s see where this midnight ride takes you.</p>
+        <p>The presents are aboard, the runway is lit, and Santa’s team is ready. Climb in for one last ride through the Christmas sky.</p>
         <button class="primary" id="board" type="button">Hop in the sleigh <span aria-hidden="true">→</span></button>
       </div>
     </section>
@@ -420,6 +409,7 @@
           <p class="card-label">Gift Card</p>
           <div class="card-foot"><span>Good for game day</span><span>From Santa’s crew</span></div>
         </div>
+        <p class="delivery-note">(It will be texted to you at 12PM, 12/25)</p>
         <h2 id="gift-title" class="sr-only">Merry Christmas!</h2>
         <p class="signature">Merry Christmas! - Tucker</p>
         <button class="secondary" id="again" type="button">Play again</button>
@@ -437,363 +427,622 @@
       "use strict";
 
       const canvas = document.querySelector("#scene");
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { alpha: false });
       const intro = document.querySelector("#intro");
       const arrival = document.querySelector("#arrival");
       const gift = document.querySelector("#gift");
       const hud = document.querySelector("#hud");
       const aim = document.querySelector("#aim");
       const message = document.querySelector("#message");
+      const interactButton = document.querySelector("#interact");
+      const touchControls = document.querySelector("#touch-controls");
+      const joystick = document.querySelector("#joystick");
+      const stickKnob = document.querySelector("#stick-knob");
+      const throwButton = document.querySelector("#throw-button");
+      const objectiveTitle = document.querySelector("#objective-title");
+      const objectiveProgress = document.querySelector("#objective-progress");
+      const pips = [...document.querySelectorAll(".pip")];
       const statusNote = document.querySelector("#status-note");
       const controlNote = document.querySelector("#control-note");
-      const scoreText = document.querySelector("#score-text");
-      const pips = [...document.querySelectorAll(".pip")];
+
+      const camera = { x: 0, y: 1.65, z: 0, yaw: 0, pitch: -0.1 };
+      const presents = [
+        { x: -2.05, y: 0.68, z: 4.5, collected: false },
+        { x: 2.15, y: 0.68, z: 8.3, collected: false },
+        { x: -0.7, y: 0.68, z: 11.6, collected: false }
+      ];
+      const bell = { x: 0.5, y: 1.85, z: 15.1 };
+      const targets = [
+        { x: -1.25, y: 0.85, z: 24, hit: false, radius: 0.52 },
+        { x: 0, y: 0.9, z: 25.2, hit: false, radius: 0.58 },
+        { x: 1.25, y: 0.85, z: 24, hit: false, radius: 0.52 }
+      ];
+      const trees = [];
+      for (let i = 0; i < 13; i++) {
+        const z = 5 + i * 3.5;
+        const offset = (i % 3) * 0.85;
+        trees.push({ x: -5.2 - offset, z, h: 3.4 + (i % 4) * 0.45, shade: i % 2 });
+        trees.push({ x: 5.2 + offset, z: z + 1.1, h: 3.6 + ((i + 2) % 4) * 0.4, shade: (i + 1) % 2 });
+      }
+
       let width = 0;
       let height = 0;
       let pixelRatio = 1;
+      let focal = 1;
       let phase = "intro";
-      let hitCount = 0;
-      let pointer = { x: 0, y: 0 };
       let lastTime = 0;
-      let snowballs = [];
-      let bursts = [];
       let sleighStarted = 0;
       let rideStarted = 0;
       let toastTimer = 0;
       let flakes = [];
+      let snowballs = [];
+      let bursts = [];
+      let hitCount = 0;
+      let collectedCount = 0;
+      let joystickInput = { x: 0, y: 0 };
+      let activeStick = null;
+      let touchLook = null;
+      const keys = new Set();
+      const isTouch = window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 
-      const targets = [
-        { x: 0.30, y: 0.57, hit: false, radius: 34 },
-        { x: 0.50, y: 0.48, hit: false, radius: 38 },
-        { x: 0.70, y: 0.57, hit: false, radius: 34 }
-      ];
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      const project = (x, y, z) => {
+        const dx = x - camera.x;
+        const dy = y - camera.y;
+        const dz = z - camera.z;
+        const sinYaw = Math.sin(camera.yaw);
+        const cosYaw = Math.cos(camera.yaw);
+        const right = dx * cosYaw - dz * sinYaw;
+        const forward = dx * sinYaw + dz * cosYaw;
+        const sinPitch = Math.sin(camera.pitch);
+        const cosPitch = Math.cos(camera.pitch);
+        const depth = forward * cosPitch + dy * sinPitch;
+        if (depth < 0.16) return null;
+        const vertical = dy * cosPitch - forward * sinPitch;
+        const scale = focal / depth;
+        return { x: width / 2 + right * scale, y: height / 2 - vertical * scale, depth, scale };
+      };
 
       function resize() {
         width = window.innerWidth;
         height = window.innerHeight;
-        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 1.65);
+        focal = height * 0.92;
         canvas.width = Math.round(width * pixelRatio);
         canvas.height = Math.round(height * pixelRatio);
         ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-        flakes = Array.from({ length: Math.round(width * height / 10500) }, () => ({
+        flakes = Array.from({ length: Math.max(34, Math.round(width * height / 9800)) }, () => ({
           x: Math.random() * width,
           y: Math.random() * height,
-          radius: Math.random() * 1.8 + 0.5,
-          speed: Math.random() * 19 + 10,
+          r: Math.random() * 1.6 + 0.45,
+          speed: Math.random() * 22 + 10,
           drift: Math.random() * 12 - 6,
-          alpha: Math.random() * 0.48 + 0.18
+          alpha: Math.random() * 0.5 + 0.2
         }));
-        pointer = { x: width / 2, y: height / 2 };
-        positionAim(pointer.x, pointer.y);
       }
 
-      function positionAim(x, y) {
-        aim.style.left = `${x}px`;
-        aim.style.top = `${y}px`;
-      }
-
-      function worldPoint(target) {
-        const scale = Math.max(0.82, Math.min(height / 650, 1.15));
-        return { x: width * target.x, y: height * target.y, scale };
-      }
-
-      function drawPine(x, base, size, color) {
-        ctx.fillStyle = color;
+      function fillPolygon(points, fill, stroke, lineWidth = 1) {
+        const projected = points.map(([x, y, z]) => project(x, y, z));
+        if (projected.some((point) => !point)) return;
         ctx.beginPath();
-        ctx.moveTo(x, base - size);
-        ctx.lineTo(x - size * 0.42, base - size * 0.42);
-        ctx.lineTo(x - size * 0.21, base - size * 0.42);
-        ctx.lineTo(x - size * 0.57, base - size * 0.08);
-        ctx.lineTo(x - size * 0.28, base - size * 0.08);
-        ctx.lineTo(x - size * 0.69, base + size * 0.34);
-        ctx.lineTo(x + size * 0.69, base + size * 0.34);
-        ctx.lineTo(x + size * 0.28, base - size * 0.08);
-        ctx.lineTo(x + size * 0.57, base - size * 0.08);
-        ctx.lineTo(x + size * 0.21, base - size * 0.42);
-        ctx.lineTo(x + size * 0.42, base - size * 0.42);
+        ctx.moveTo(projected[0].x, projected[0].y);
+        for (let i = 1; i < projected.length; i++) ctx.lineTo(projected[i].x, projected[i].y);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      }
+
+      function strokeWorld(points, color, lineWidth = 1.5) {
+        const projected = points.map(([x, y, z]) => project(x, y, z));
+        if (projected.some((point) => !point)) return;
+        ctx.beginPath();
+        ctx.moveTo(projected[0].x, projected[0].y);
+        for (let i = 1; i < projected.length; i++) ctx.lineTo(projected[i].x, projected[i].y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+      }
+
+      function ellipseAt(point, rx, ry, fill, stroke, lineWidth = 1) {
+        if (!point) return;
+        ctx.beginPath();
+        ctx.ellipse(point.x, point.y, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      }
+
+      function drawSky() {
+        const sky = ctx.createLinearGradient(0, 0, 0, height);
+        sky.addColorStop(0, "#102333");
+        sky.addColorStop(0.52, "#304a5b");
+        sky.addColorStop(0.78, "#71858a");
+        sky.addColorStop(1, "#dce1dc");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, width, height);
+
+        const moonX = width * 0.78;
+        const moonY = height * 0.2;
+        const moonR = Math.min(width, height) * 0.042;
+        const glow = ctx.createRadialGradient(moonX, moonY, moonR * 0.4, moonX, moonY, moonR * 3.6);
+        glow.addColorStop(0, "rgb(247 232 190 / 35%)");
+        glow.addColorStop(1, "rgb(247 232 190 / 0%)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(moonX - moonR * 4, moonY - moonR * 4, moonR * 8, moonR * 8);
+        ctx.fillStyle = "#eee7d0";
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let i = 0; i < 48; i++) {
+          const x = (i * 197 + 43) % width;
+          const y = (i * 73 + 25) % Math.max(1, height * 0.49);
+          ctx.fillStyle = `rgba(255, 247, 220, ${0.22 + (i % 4) * 0.12})`;
+          ctx.fillRect(x, y, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
+        }
+
+        ctx.fillStyle = "#213846";
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.48);
+        ctx.lineTo(width * 0.12, height * 0.36);
+        ctx.lineTo(width * 0.23, height * 0.47);
+        ctx.lineTo(width * 0.37, height * 0.32);
+        ctx.lineTo(width * 0.53, height * 0.48);
+        ctx.lineTo(width * 0.7, height * 0.34);
+        ctx.lineTo(width * 0.84, height * 0.46);
+        ctx.lineTo(width, height * 0.35);
+        ctx.lineTo(width, height * 0.66);
+        ctx.lineTo(0, height * 0.66);
         ctx.closePath();
         ctx.fill();
+      }
+
+      function drawGround() {
+        const horizon = project(0, 0, 70);
+        const horizonY = horizon ? clamp(horizon.y, 0, height) : height * 0.46;
+        ctx.fillStyle = "#d8ded8";
+        ctx.fillRect(0, horizonY, width, height - horizonY);
+
+        for (let z = 54; z >= 1.2; z -= 1.1) {
+          const nextZ = Math.max(1.2, z - 1.1);
+          fillPolygon(
+            [[-4.1, 0, z], [4.1, 0, z], [4.1, 0, nextZ], [-4.1, 0, nextZ]],
+            Math.floor(z * 2) % 2 ? "#c9d4d4" : "#c2cecf"
+          );
+          strokeWorld([[-4.1, 0.02, z], [-4.1, 0.02, nextZ]], "rgb(255 255 255 / 38%)", 1);
+          strokeWorld([[4.1, 0.02, z], [4.1, 0.02, nextZ]], "rgb(255 255 255 / 38%)", 1);
+        }
+
+        for (let z = 46; z > 1.2; z -= 1.4) {
+          fillPolygon(
+            [[-1.5, 0.018, z], [1.5, 0.018, z], [1.5, 0.018, z - 1.4], [-1.5, 0.018, z - 1.4]],
+            Math.floor(z * 1.5) % 2 ? "rgb(242 246 241 / 36%)" : "rgb(255 255 255 / 24%)"
+          );
+        }
+      }
+
+      function drawTree(tree) {
+        const base = project(tree.x, 0, tree.z);
+        const tip = project(tree.x, tree.h, tree.z);
+        if (!base || !tip || base.depth > 55) return;
+        const size = base.y - tip.y;
+        if (size < 2) return;
+        ctx.fillStyle = "#624d3d";
+        ctx.fillRect(base.x - size * 0.035, base.y - size * 0.2, size * 0.07, size * 0.2);
+        const shades = tree.shade ? ["#17383c", "#1a4241", "#20504a"] : ["#183239", "#1c3c3d", "#24494a"];
+        for (let i = 0; i < 3; i++) {
+          const tierY = base.y - size * (0.16 + i * 0.25);
+          const tierWidth = size * (0.48 - i * 0.1);
+          ctx.fillStyle = shades[i];
+          ctx.beginPath();
+          ctx.moveTo(base.x, base.y - size * (0.45 + i * 0.22));
+          ctx.lineTo(base.x - tierWidth, tierY + size * 0.16);
+          ctx.lineTo(base.x + tierWidth, tierY + size * 0.16);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.strokeStyle = "rgb(230 240 233 / 45%)";
+        ctx.lineWidth = Math.max(1, size * 0.012);
+        ctx.beginPath();
+        ctx.moveTo(base.x, tip.y);
+        ctx.lineTo(base.x - size * 0.3, base.y - size * 0.56);
+        ctx.moveTo(base.x, tip.y + size * 0.21);
+        ctx.lineTo(base.x + size * 0.31, base.y - size * 0.33);
+        ctx.stroke();
       }
 
       function drawCabin() {
-        const x = width * 0.82;
-        const y = height * 0.54;
-        const scale = Math.min(width / 1100, height / 750, 1.1);
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(scale, scale);
-        ctx.fillStyle = "#18282a";
-        ctx.fillRect(-62, -37, 124, 72);
-        ctx.fillStyle = "#263536";
-        ctx.beginPath();
-        ctx.moveTo(-78, -34);
-        ctx.lineTo(0, -89);
-        ctx.lineTo(79, -34);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#e9c579";
-        ctx.shadowColor = "#e9c579";
-        ctx.shadowBlur = 25;
-        ctx.fillRect(-43, -15, 23, 24);
-        ctx.fillRect(20, -15, 23, 24);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = "#10201f";
-        ctx.fillRect(-11, -1, 24, 36);
-        ctx.restore();
+        const x = 7.3;
+        const z = 20.4;
+        fillPolygon([[x - 1.4, 0, z], [x + 1.4, 0, z], [x + 1.4, 2.2, z], [x - 1.4, 2.2, z]], "#263437");
+        fillPolygon([[x - 1.7, 2.15, z], [x, 3.5, z], [x + 1.7, 2.15, z]], "#38413c");
+        for (const windowX of [x - 0.72, x + 0.43]) {
+          const p = project(windowX, 1.35, z - 0.04);
+          if (p) {
+            ctx.shadowColor = "#efc979";
+            ctx.shadowBlur = 20;
+            ctx.fillStyle = "#f4d18a";
+            ctx.fillRect(p.x - p.scale * 0.17, p.y - p.scale * 0.2, p.scale * 0.34, p.scale * 0.4);
+            ctx.shadowBlur = 0;
+          }
+        }
       }
 
-      function drawTarget(target, time) {
-        if (target.hit) return;
-        const point = worldPoint(target);
-        const radius = target.radius * point.scale;
-        const bob = Math.sin(time * 0.0016 + target.x * 8) * 4;
-        const x = point.x;
-        const y = point.y + bob;
+      function drawPresent(present, index) {
+        if (present.collected) return;
+        const glow = project(present.x, present.y + 0.2, present.z);
+        const center = project(present.x, present.y, present.z);
+        if (!center || center.depth > 28) return;
+        const s = center.scale * 0.34;
+        if (glow) {
+          const halo = ctx.createRadialGradient(glow.x, glow.y, 0, glow.x, glow.y, s * 2.8);
+          halo.addColorStop(0, "rgb(255 218 127 / 38%)");
+          halo.addColorStop(1, "rgb(255 218 127 / 0%)");
+          ctx.fillStyle = halo;
+          ctx.fillRect(glow.x - s * 3, glow.y - s * 3, s * 6, s * 6);
+        }
+        ctx.fillStyle = index % 2 ? "#a9443f" : "#315c50";
+        ctx.fillRect(center.x - s, center.y - s * 0.68, s * 2, s * 1.36);
+        ctx.fillStyle = "#f0d187";
+        ctx.fillRect(center.x - s * 0.12, center.y - s * 0.68, s * 0.24, s * 1.36);
+        ctx.fillRect(center.x - s, center.y - s * 0.12, s * 2, s * 0.24);
+        ctx.fillStyle = "#f8e6ae";
+        ctx.beginPath();
+        ctx.arc(center.x, center.y - s * 0.64, s * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.shadowColor = "rgb(244 200 112 / 55%)";
-        ctx.shadowBlur = 16;
-        ctx.strokeStyle = "rgb(244 200 112 / 85%)";
-        ctx.lineWidth = 1.5;
+      function drawBell() {
+        const center = project(bell.x, bell.y, bell.z);
+        if (!center || center.depth > 30) return;
+        const s = center.scale * 0.38;
+        ctx.shadowColor = "#f0c66f";
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = "#e7bb67";
         ctx.beginPath();
-        ctx.moveTo(0, -radius * 1.5);
-        ctx.lineTo(0, -radius * 0.92);
-        ctx.stroke();
+        ctx.moveTo(center.x - s * 0.44, center.y + s * 0.4);
+        ctx.quadraticCurveTo(center.x - s * 0.3, center.y - s * 0.38, center.x, center.y - s * 0.48);
+        ctx.quadraticCurveTo(center.x + s * 0.3, center.y - s * 0.38, center.x + s * 0.44, center.y + s * 0.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillRect(center.x - s * 0.52, center.y + s * 0.35, s * 1.04, s * 0.16);
+        ctx.beginPath();
+        ctx.arc(center.x, center.y + s * 0.57, s * 0.13, 0, Math.PI * 2);
+        ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.fillStyle = "#f4ead1";
+        const stand = project(bell.x, 0, bell.z);
+        if (stand) {
+          ctx.strokeStyle = "#5f5545";
+          ctx.lineWidth = Math.max(2, center.scale * 0.045);
+          ctx.beginPath();
+          ctx.moveTo(stand.x, stand.y);
+          ctx.lineTo(center.x, center.y + s * 0.45);
+          ctx.stroke();
+        }
+      }
+
+      function drawTarget(target, index, time) {
+        if (target.hit) return;
+        const point = project(target.x, target.y + Math.sin(time * 0.002 + index) * 0.08, target.z);
+        if (!point || point.depth > 45) return;
+        const r = Math.max(2, target.radius * point.scale);
+        strokeWorld([[target.x, target.y - target.radius, target.z], [target.x, 0.06, target.z]], "rgb(211 202 174 / 80%)", Math.max(1, r * 0.07));
+        ctx.save();
+        ctx.shadowColor = "rgb(245 198 107 / 75%)";
+        ctx.shadowBlur = Math.min(20, r * 0.6);
+        ctx.fillStyle = "#f3ead7";
         ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.arc(point.x, point.y, r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#b74b42";
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#b54942";
         ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
+        ctx.arc(point.x, point.y, r * 0.75, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#f4ead1";
+        ctx.fillStyle = "#f5ead5";
         ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.53, 0, Math.PI * 2);
+        ctx.arc(point.x, point.y, r * 0.49, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#b74b42";
+        ctx.fillStyle = "#b54942";
         ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.26, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fff1c8";
-        ctx.beginPath();
-        ctx.arc(-radius * 0.24, -radius * 0.28, radius * 0.1, 0, Math.PI * 2);
+        ctx.arc(point.x, point.y, r * 0.23, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
       function drawSleigh(time) {
-        const progress = Math.min((time - sleighStarted) / 2100, 1);
-        const eased = 1 - (1 - progress) ** 3;
-        const scale = Math.max(0.55, Math.min(width / 1150, height / 760, 1));
-        const x = width + (width * 0.69 - width) * eased;
-        const y = height * 0.25 + Math.sin(time * 0.002) * 7;
+        const arrivalProgress = phase === "sleigh" ? clamp((time - sleighStarted) / 3000, 0, 1) : 1;
+        const baseZ = phase === "riding"
+          ? camera.z + 7
+          : camera.z + 34 - arrivalProgress * 17;
+        const bob = Math.sin(time * 0.0024) * 0.08;
+        const z = baseZ;
 
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(scale, scale);
-        ctx.shadowColor = "rgb(255 220 145 / 55%)";
-        ctx.shadowBlur = 24;
-        ctx.strokeStyle = "#9c6e4a";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-60, 6);
-        ctx.lineTo(-93, 1);
-        ctx.lineTo(-108, -12);
-        ctx.moveTo(-60, 6);
-        ctx.lineTo(-95, 10);
-        ctx.stroke();
-        ctx.fillStyle = "#d9a85d";
-        ctx.beginPath();
-        ctx.ellipse(-78, -1, 9, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#e9e3ce";
-        ctx.beginPath();
-        ctx.moveTo(-18, 8);
-        ctx.quadraticCurveTo(8, 24, 53, 9);
-        ctx.lineTo(65, 14);
-        ctx.quadraticCurveTo(16, 42, -20, 15);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#b6473d";
-        ctx.beginPath();
-        ctx.moveTo(-32, -4);
-        ctx.quadraticCurveTo(4, -26, 47, -9);
-        ctx.lineTo(56, 7);
-        ctx.lineTo(-20, 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = "#f2cb78";
-        ctx.beginPath();
-        ctx.arc(7, -13, 9, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#e4d7b8";
-        for (let i = 0; i < 3; i++) {
-          const dx = -100 - i * 31;
-          ctx.beginPath();
-          ctx.ellipse(dx, -6 + Math.sin(time * 0.009 + i) * 2, 15, 6, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(dx + 9, -11, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#a37b58";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(dx + 10, -14);
-          ctx.lineTo(dx + 14, -20);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
+        const runner = "#d6b66e";
+        const runnerLine = [
+          [-1.95, 1.73, z + 0.28], [-2.05, 1.58, z + 0.05], [-1.78, 1.49, z - 0.18],
+          [1.63, 1.49, z - 0.18], [1.95, 1.6, z + 0.02], [1.75, 1.75, z + 0.28]
+        ];
+        strokeWorld(runnerLine, "#735534", 5);
+        strokeWorld(runnerLine, runner, 2.2);
+        strokeWorld([[-1.35, 1.88, z + 0.3], [1.35, 1.88, z + 0.3]], "#e1c47b", 3);
 
-      function drawScene(time, delta) {
-        const sky = ctx.createLinearGradient(0, 0, 0, height);
-        sky.addColorStop(0, "#132637");
-        sky.addColorStop(0.48, "#344b59");
-        sky.addColorStop(0.72, "#63767a");
-        sky.addColorStop(1, "#d5d9d0");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, width, height);
+        const hullTop = project(0, 2.73 + bob, z);
+        const hullBottom = project(0, 1.78 + bob, z);
+        const hullGradient = ctx.createLinearGradient(0, hullTop.y, 0, hullBottom.y);
+        hullGradient.addColorStop(0, "#ca5947");
+        hullGradient.addColorStop(0.52, "#a33431");
+        hullGradient.addColorStop(1, "#661f25");
+        fillPolygon([
+          [-1.7, 2.03 + bob, z], [-1.48, 1.78 + bob, z], [1.08, 1.78 + bob, z],
+          [1.68, 2.02 + bob, z], [1.37, 2.2 + bob, z], [0.98, 2.73 + bob, z],
+          [0.35, 2.6 + bob, z], [-0.88, 2.54 + bob, z], [-1.57, 2.29 + bob, z]
+        ], hullGradient, "#e7c576", 2);
+        fillPolygon([
+          [-1.34, 2.52 + bob, z - 0.02], [-0.92, 2.79 + bob, z - 0.02],
+          [0.77, 2.79 + bob, z - 0.02], [1.2, 2.53 + bob, z - 0.02],
+          [0.93, 2.49 + bob, z - 0.03], [-0.96, 2.5 + bob, z - 0.03]
+        ], "#4c2524", "#e4c675", 2);
+        strokeWorld([[-1.65, 2.04 + bob, z - 0.02], [-1.02, 2.17 + bob, z - 0.02], [0, 2.2 + bob, z - 0.02], [1.4, 2.06 + bob, z - 0.02]], "#f0d38d", 3);
 
-        ctx.fillStyle = "rgb(242 235 207 / 78%)";
-        ctx.beginPath();
-        ctx.arc(width * 0.78, height * 0.2, Math.min(width, height) * 0.055, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "rgb(242 235 207 / 12%)";
-        ctx.beginPath();
-        ctx.arc(width * 0.78, height * 0.2, Math.min(width, height) * 0.09, 0, Math.PI * 2);
-        ctx.fill();
-
-        for (let i = 0; i < 34; i++) {
-          const x = ((i * 197 + 43) % Math.max(width, 1));
-          const y = (i * 73 + 25) % Math.max(height * 0.5, 1);
-          ctx.fillStyle = `rgba(255, 247, 220, ${0.22 + (i % 4) * 0.12})`;
-          ctx.fillRect(x, y, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
-        }
-
-        ctx.fillStyle = "#233943";
-        ctx.beginPath();
-        ctx.moveTo(0, height * 0.52);
-        ctx.quadraticCurveTo(width * 0.24, height * 0.41, width * 0.48, height * 0.53);
-        ctx.quadraticCurveTo(width * 0.78, height * 0.39, width, height * 0.5);
-        ctx.lineTo(width, height);
-        ctx.lineTo(0, height);
-        ctx.fill();
-
-        for (let i = 0; i < 19; i++) {
-          const x = i * (width / 17) - 25;
-          const h = height * (0.16 + ((i * 17) % 11) / 100);
-          drawPine(x, height * 0.58, h, i % 2 ? "#172f35" : "#1c373c");
-        }
-
-        ctx.fillStyle = "#e5e8df";
-        ctx.beginPath();
-        ctx.moveTo(0, height * 0.68);
-        ctx.quadraticCurveTo(width * 0.27, height * 0.57, width * 0.5, height * 0.67);
-        ctx.quadraticCurveTo(width * 0.76, height * 0.75, width, height * 0.63);
-        ctx.lineTo(width, height);
-        ctx.lineTo(0, height);
-        ctx.fill();
-
-        drawCabin();
-        for (const target of targets) drawTarget(target, time);
-
-        if (phase === "sleigh" || phase === "boarding" || phase === "gift") drawSleigh(time);
-
-        if (phase === "boarding") {
-          const elapsed = Math.min((time - rideStarted) / 4200, 1);
-          ctx.fillStyle = `rgba(13, 31, 48, ${elapsed * 0.34})`;
-          ctx.fillRect(0, 0, width, height);
-          for (let i = 0; i < 14; i++) {
-            const y = (i * 89 + time * 0.23) % height;
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.12 + elapsed * 0.2})`;
-            ctx.lineWidth = 1;
+        const bag = project(0.83, 2.93 + bob, z + 0.1);
+        if (bag) {
+          ellipseAt(bag, bag.scale * 0.39, bag.scale * 0.48, "#b84d3e", "#e3bd78", 2);
+          const tie = project(0.83, 3.39 + bob, z + 0.1);
+          if (tie) {
+            ctx.strokeStyle = "#e7cb82";
+            ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(width, y - 25);
+            ctx.moveTo(bag.x, bag.y - bag.scale * 0.38);
+            ctx.lineTo(tie.x, tie.y);
             ctx.stroke();
           }
         }
 
-        if (phase === "gift") {
-          ctx.fillStyle = "rgba(10, 23, 35, .28)";
-          ctx.fillRect(0, 0, width, height);
+        const seat = project(-0.2, 2.93 + bob, z + 0.1);
+        if (seat) {
+          ctx.fillStyle = "#c69b58";
+          ctx.fillRect(seat.x - seat.scale * 0.55, seat.y, seat.scale * 1.15, seat.scale * 0.14);
+          ctx.fillRect(seat.x - seat.scale * 0.58, seat.y - seat.scale * 0.34, seat.scale * 0.12, seat.scale * 0.42);
+          ctx.fillRect(seat.x + seat.scale * 0.45, seat.y - seat.scale * 0.34, seat.scale * 0.12, seat.scale * 0.42);
         }
 
-        for (const flake of flakes) {
-          flake.y += flake.speed * delta / 1000;
-          flake.x += flake.drift * delta / 1000;
-          if (flake.y > height + 5) { flake.y = -5; flake.x = Math.random() * width; }
-          if (flake.x < -5) flake.x = width + 5;
-          if (flake.x > width + 5) flake.x = -5;
-          ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
-          ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-          ctx.fill();
+        const santa = project(-0.18, 3.27 + bob, z + 0.03);
+        if (santa) {
+          ellipseAt(santa, santa.scale * 0.24, santa.scale * 0.34, "#b83230");
+          const head = project(-0.18, 3.72 + bob, z);
+          if (head) {
+            ellipseAt(head, head.scale * 0.19, head.scale * 0.2, "#f1c49b");
+            ellipseAt(project(-0.18, 3.55 + bob, z - 0.03), head.scale * 0.18, head.scale * 0.12, "#f5f0e2");
+            fillPolygon([[-0.4, 3.82 + bob, z], [-0.19, 4.23 + bob, z], [0.04, 3.83 + bob, z]], "#b83230", "#e7bd72", 1.5);
+            const pom = project(-0.19, 4.22 + bob, z);
+            if (pom) ellipseAt(pom, pom.scale * 0.08, pom.scale * 0.08, "#fff5df");
+          }
         }
 
+        const deerXs = [-1.42, -0.48, 0.48, 1.42];
+        deerXs.forEach((deerX, index) => {
+          const deerZ = z - 1.15 - (index % 2) * 0.13;
+          const bobOffset = Math.sin(time * 0.013 + index * 1.7) * 0.045;
+          const body = project(deerX, 3.0 + bobOffset, deerZ);
+          const deerScale = body ? body.scale : 0;
+          if (!body || body.depth > 42) return;
+          const coat = ctx.createRadialGradient(body.x - deerScale * 0.12, body.y - deerScale * 0.11, 1, body.x, body.y, deerScale * 0.4);
+          coat.addColorStop(0, index === 0 ? "#c4935d" : "#a77a4f");
+          coat.addColorStop(0.62, index === 0 ? "#8e5e3a" : "#754b31");
+          coat.addColorStop(1, "#493126");
+          ellipseAt(body, deerScale * 0.34, deerScale * 0.2, coat, "#e5c27d", 1.1);
+          const head = project(deerX, 3.31 + bobOffset, deerZ - 0.38);
+          if (head) {
+            const face = ctx.createRadialGradient(head.x - head.scale * 0.05, head.y - head.scale * 0.08, 1, head.x, head.y, head.scale * 0.25);
+            face.addColorStop(0, "#c18a57");
+            face.addColorStop(1, "#68462f");
+            ellipseAt(head, head.scale * 0.17, head.scale * 0.21, face, "#e6c27f", 1);
+            const nose = project(deerX, 3.25 + bobOffset, deerZ - 0.55);
+            if (nose) {
+              ellipseAt(nose, nose.scale * 0.07, nose.scale * 0.07, index === 0 ? "#f05e53" : "#422a24");
+              if (index === 0) {
+                ctx.shadowColor = "#f85f55";
+                ctx.shadowBlur = 15;
+                ellipseAt(nose, nose.scale * 0.055, nose.scale * 0.055, "#ff6d61");
+                ctx.shadowBlur = 0;
+              }
+            }
+            const antlerStart = project(deerX, 3.48 + bobOffset, deerZ - 0.34);
+            const antlerTop = project(deerX + (index % 2 ? 0.18 : -0.18), 4.0 + bobOffset, deerZ - 0.3);
+            if (antlerStart && antlerTop) {
+              ctx.strokeStyle = "#d5bc8a";
+              ctx.lineWidth = Math.max(1, antlerTop.scale * 0.025);
+              ctx.lineCap = "round";
+              ctx.beginPath();
+              ctx.moveTo(antlerStart.x, antlerStart.y);
+              ctx.lineTo(antlerTop.x, antlerTop.y);
+              ctx.lineTo(antlerTop.x - antlerTop.scale * 0.11, antlerTop.y - antlerTop.scale * 0.11);
+              ctx.moveTo(antlerTop.x, antlerTop.y);
+              ctx.lineTo(antlerTop.x + antlerTop.scale * 0.14, antlerTop.y - antlerTop.scale * 0.1);
+              ctx.stroke();
+            }
+          }
+
+          for (const side of [-1, 1]) {
+            const hip = project(deerX + side * 0.14, 2.87 + bobOffset, deerZ);
+            const hoof = project(deerX + side * 0.16, 2.49 + bobOffset + Math.sin(time * 0.014 + index + side) * 0.06, deerZ - 0.05);
+            if (hip && hoof) {
+              ctx.strokeStyle = "#5e412f";
+              ctx.lineWidth = Math.max(1, hoof.scale * 0.035);
+              ctx.beginPath();
+              ctx.moveTo(hip.x, hip.y);
+              ctx.lineTo(hoof.x, hoof.y);
+              ctx.stroke();
+            }
+          }
+          strokeWorld([[deerX, 3.04 + bobOffset, deerZ - 0.2], [deerX, 2.97, z - 0.05]], "#b9985e", 1.5);
+        });
+
+        strokeWorld([[-1.5, 2.92, z - 0.08], [-0.8, 2.9, z - 0.65], [0, 2.92, z - 1.2], [0.8, 2.9, z - 0.65], [1.5, 2.92, z - 0.08]], "#a7814e", 1.8);
+      }
+
+      function drawFirstPersonHand() {
+        if (phase !== "targets") return;
+        const baseX = width * 0.72;
+        const baseY = height * 1.08;
+        ctx.save();
+        ctx.translate(baseX, baseY);
+        ctx.rotate(-0.28);
+        ctx.fillStyle = "#253b46";
+        ctx.beginPath();
+        ctx.moveTo(-14, 35);
+        ctx.lineTo(67, 35);
+        ctx.lineTo(37, -95);
+        ctx.lineTo(-29, -70);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#bf4a42";
+        ctx.beginPath();
+        ctx.moveTo(-30, -70);
+        ctx.lineTo(37, -95);
+        ctx.lineTo(24, -45);
+        ctx.lineTo(-17, -30);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#eee9dc";
+        ctx.beginPath();
+        ctx.arc(-7, -99, 27, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgb(255 255 255 / 55%)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-16, -108, 8, 0.4, 2.5);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSnowballs(delta) {
         for (let i = snowballs.length - 1; i >= 0; i--) {
           const ball = snowballs[i];
-          ball.progress += delta / 330;
-          const p = Math.min(ball.progress, 1);
-          const arc = Math.sin(p * Math.PI) * Math.min(height * 0.12, 85);
-          const x = ball.fromX + (ball.toX - ball.fromX) * p;
-          const y = ball.fromY + (ball.toY - ball.fromY) * p - arc;
-          ctx.fillStyle = "rgb(255 255 255 / 80%)";
+          ball.progress += delta / 380;
+          const t = Math.min(1, ball.progress);
+          const arc = Math.sin(t * Math.PI) * Math.min(height * 0.12, 72);
+          const x = ball.fromX + (ball.toX - ball.fromX) * t;
+          const y = ball.fromY + (ball.toY - ball.fromY) * t - arc;
+          const r = 4 + t * 5;
+          ctx.fillStyle = "rgb(255 255 255 / 90%)";
+          ctx.shadowColor = "#fff";
+          ctx.shadowBlur = 11;
           ctx.beginPath();
-          ctx.arc(x, y, 4 + p * 3, 0, Math.PI * 2);
+          ctx.arc(x, y, r, 0, Math.PI * 2);
           ctx.fill();
-          if (p === 1) {
+          ctx.shadowBlur = 0;
+          if (t >= 1) {
             if (ball.target && !ball.target.hit) {
               ball.target.hit = true;
               hitCount++;
-              updateScore();
+              updateObjective();
               bursts.push({ x, y, life: 0 });
               showToast(hitCount === targets.length ? "The runway’s lit!" : "Bullseye!");
               if (hitCount === targets.length) {
-                phase = "sleigh";
+                camera.yaw = 0;
+                camera.pitch = -0.06;
                 sleighStarted = performance.now();
+                setPhase("sleigh");
                 statusNote.textContent = "Hooves on the horizon";
-                controlNote.textContent = "Santa’s sleigh is on its way";
-                window.setTimeout(() => {
+                controlNote.textContent = "Santa’s team is coming in";
+                setTimeout(() => {
                   if (phase === "sleigh") {
                     showOverlay(arrival);
                     statusNote.textContent = "A ride is waiting";
                     controlNote.textContent = "Your Christmas surprise is close";
                   }
-                }, 2400);
+                }, 3200);
               }
             } else {
               bursts.push({ x, y, life: 0 });
+              showToast("Snowball!");
             }
             snowballs.splice(i, 1);
           }
         }
-
         for (let i = bursts.length - 1; i >= 0; i--) {
           const burst = bursts[i];
-          burst.life += delta / 500;
-          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 0.75 - burst.life)})`;
+          burst.life += delta / 430;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 0.78 - burst.life)})`;
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(burst.x, burst.y, 10 + burst.life * 35, 0, Math.PI * 2);
+          ctx.arc(burst.x, burst.y, 7 + burst.life * 35, 0, Math.PI * 2);
           ctx.stroke();
           if (burst.life >= 1) bursts.splice(i, 1);
         }
       }
 
-      function updateScore() {
-        pips.forEach((pip, index) => pip.classList.toggle("lit", index < hitCount));
-        scoreText.textContent = `${hitCount} of 3 targets hit`;
+      function drawScene(time, delta) {
+        drawSky();
+        drawGround();
+        trees.sort((a, b) => b.z - a.z).forEach(drawTree);
+        drawCabin();
+        presents.forEach(drawPresent);
+        if (phase === "bell") drawBell();
+        if (phase === "targets" || phase === "sleigh" || phase === "riding") {
+          targets.forEach((target, index) => drawTarget(target, index, time));
+        }
+        if (phase === "sleigh" || phase === "riding") drawSleigh(time);
+
+        for (const flake of flakes) {
+          flake.y += flake.speed * delta / 1000;
+          flake.x += flake.drift * delta / 1000;
+          if (flake.y > height + 4) { flake.y = -4; flake.x = Math.random() * width; }
+          if (flake.x < -4) flake.x = width + 4;
+          if (flake.x > width + 4) flake.x = -4;
+          ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawSnowballs(delta);
+        drawFirstPersonHand();
+
+        if (phase === "riding") {
+          const journey = clamp((time - rideStarted) / 5200, 0, 1);
+          ctx.fillStyle = `rgba(12, 27, 44, ${journey * 0.45})`;
+          ctx.fillRect(0, 0, width, height);
+          for (let i = 0; i < 22; i++) {
+            const y = (i * 79 + time * 0.35) % height;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 + journey * 0.22})`;
+            ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y - 28);
+            ctx.stroke();
+          }
+        }
+      }
+
+      function updateObjective() {
+        if (phase === "presents") {
+          objectiveTitle.textContent = "Lost presents";
+          objectiveProgress.textContent = `${collectedCount} / 3`;
+          pips.forEach((pip, index) => pip.classList.toggle("lit", index < collectedCount));
+        } else if (phase === "bell") {
+          objectiveTitle.textContent = "Ring the runway bell";
+          objectiveProgress.textContent = "NEXT";
+          pips.forEach((pip, index) => pip.classList.toggle("lit", index < 3));
+        } else if (phase === "targets") {
+          objectiveTitle.textContent = "Runway targets";
+          objectiveProgress.textContent = `${hitCount} / 3`;
+          pips.forEach((pip, index) => pip.classList.toggle("lit", index < hitCount));
+        } else {
+          objectiveTitle.textContent = "North Pole express";
+          objectiveProgress.textContent = phase === "riding" ? "EN ROUTE" : "READY";
+          pips.forEach((pip) => pip.classList.add("lit"));
+        }
       }
 
       function showToast(text) {
         message.textContent = text;
         message.classList.add("show");
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => message.classList.remove("show"), 1200);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => message.classList.remove("show"), 1350);
       }
 
       function showOverlay(overlay) {
@@ -806,86 +1055,233 @@
         overlay.setAttribute("aria-hidden", "true");
       }
 
+      function distanceTo(point) {
+        return Math.hypot(camera.x - point.x, camera.z - point.z);
+      }
+
+      function updateInteraction() {
+        let label = "";
+        if (phase === "presents") {
+          const nearest = presents.find((present) => !present.collected && distanceTo(present) < 2.05);
+          if (nearest) label = "Pick up the present · E";
+        } else if (phase === "bell" && distanceTo(bell) < 2.5) {
+          label = "Ring the runway bell · E";
+        }
+        interactButton.textContent = label;
+        interactButton.hidden = !label;
+        interactButton.classList.toggle("visible", Boolean(label));
+        throwButton.classList.toggle("visible", phase === "targets");
+      }
+
+      function setPhase(next) {
+        phase = next;
+        updateObjective();
+        updateInteraction();
+        aim.classList.toggle("active", phase === "targets");
+        touchControls.classList.toggle("active", ["presents", "bell", "targets"].includes(phase));
+      }
+
       function startGame() {
-        phase = "aiming";
+        camera.x = 0;
+        camera.y = 1.65;
+        camera.z = 0;
+        camera.yaw = 0;
+        camera.pitch = -0.1;
+        presents.forEach((present) => { present.collected = false; });
+        targets.forEach((target) => { target.hit = false; });
+        collectedCount = 0;
         hitCount = 0;
         snowballs = [];
         bursts = [];
-        targets.forEach((target) => { target.hit = false; });
-        updateScore();
         hideOverlay(intro);
         hideOverlay(arrival);
         hideOverlay(gift);
         hud.classList.add("active");
-        aim.classList.add("active");
-        statusNote.textContent = "Light up all three runway markers";
-        controlNote.textContent = "Aim at a target · click or tap to throw";
-        positionAim(width / 2, height / 2);
+        statusNote.textContent = "Find the three presents along the snowy path";
+        controlNote.textContent = isTouch ? "Move with the joystick · swipe to look" : "WASD to move · mouse to look · E to interact";
+        setPhase("presents");
+      }
+
+      function interact() {
+        if (phase === "presents") {
+          const present = presents.find((item) => !item.collected && distanceTo(item) < 2.05);
+          if (!present) return;
+          present.collected = true;
+          collectedCount++;
+          updateObjective();
+          updateInteraction();
+          showToast(collectedCount === 3 ? "All the presents are back!" : "Present recovered!");
+          if (collectedCount === 3) {
+            setPhase("bell");
+            statusNote.textContent = "Take the gifts to the runway bell";
+            controlNote.textContent = isTouch ? "Walk up to the bell and tap the button" : "Find the bell and press E";
+          }
+        } else if (phase === "bell" && distanceTo(bell) < 2.5) {
+          camera.x = 0;
+          camera.yaw = 0;
+          camera.pitch = -0.08;
+          setPhase("targets");
+          statusNote.textContent = "Aim at the targets and throw snowballs";
+          controlNote.textContent = isTouch ? "Swipe to aim · tap THROW SNOWBALL" : "Move the mouse to aim · click to throw";
+          showToast("The runway lights are next!");
+        }
       }
 
       function throwSnowball() {
-        if (phase !== "aiming" || snowballs.length > 2) return;
-        const fromX = width / 2;
-        const fromY = height + 16;
+        if (phase !== "targets" || snowballs.length > 1) return;
+        const centerX = width / 2;
+        const centerY = height / 2;
         let nearest = null;
         let nearestDistance = Infinity;
         for (const target of targets) {
           if (target.hit) continue;
-          const point = worldPoint(target);
-          const distance = Math.hypot(pointer.x - point.x, pointer.y - point.y);
+          const point = project(target.x, target.y, target.z);
+          if (!point) continue;
+          const distance = Math.hypot(point.x - centerX, point.y - centerY);
           if (distance < nearestDistance) {
             nearest = target;
             nearestDistance = distance;
           }
         }
-        const point = nearest ? worldPoint(nearest) : { x: pointer.x, y: pointer.y };
-        const tolerance = nearest ? nearest.radius * point.scale + 24 : 0;
-        const hit = nearest && nearestDistance <= tolerance ? nearest : null;
-        snowballs.push({ fromX, fromY, toX: pointer.x, toY: pointer.y, progress: 0, target: hit });
+        const point = nearest ? project(nearest.x, nearest.y, nearest.z) : null;
+        const radius = point ? nearest.radius * point.scale : 0;
+        const hit = nearest && point && nearestDistance < Math.max(25, radius * 0.82) ? nearest : null;
+        snowballs.push({
+          fromX: width * 0.72,
+          fromY: height * 0.91,
+          toX: point ? point.x : centerX,
+          toY: point ? point.y : centerY,
+          progress: 0,
+          target: hit
+        });
+      }
+
+      function updateMovement(delta) {
+        if (!["presents", "bell", "targets"].includes(phase)) return;
+        const forward = (keys.has("w") || keys.has("arrowup") ? 1 : 0) - (keys.has("s") || keys.has("arrowdown") ? 1 : 0) - joystickInput.y;
+        const sideways = (keys.has("d") || keys.has("arrowright") ? 1 : 0) - (keys.has("a") || keys.has("arrowleft") ? 1 : 0) + joystickInput.x;
+        const magnitude = Math.hypot(forward, sideways);
+        if (!magnitude) return;
+        const speed = 3.2 * Math.min(1, magnitude);
+        const f = forward / magnitude;
+        const s = sideways / magnitude;
+        camera.x += (Math.sin(camera.yaw) * f + Math.cos(camera.yaw) * s) * speed * delta;
+        camera.z += (Math.cos(camera.yaw) * f - Math.sin(camera.yaw) * s) * speed * delta;
+        camera.x = clamp(camera.x, -3.4, 3.4);
+        camera.z = clamp(camera.z, -0.8, phase === "targets" ? 20 : 16.8);
+        updateInteraction();
       }
 
       function frame(time) {
-        const delta = Math.min(time - (lastTime || time), 48);
+        const delta = Math.min((time - (lastTime || time)) / 1000, 0.05);
         lastTime = time;
-        if (phase === "boarding" && time - rideStarted > 4200) {
-          phase = "gift";
-          hud.classList.remove("active");
-          aim.classList.remove("active");
-          statusNote.textContent = "A Christmas surprise, delivered";
-          controlNote.textContent = "For someone very special";
-          showOverlay(gift);
+        updateMovement(delta);
+        if (phase === "riding") {
+          camera.z += delta * 7.6;
+          camera.y += (2.4 - camera.y) * Math.min(1, delta * 1.5);
+          if (time - rideStarted > 5200) {
+            setPhase("gift");
+            hud.classList.remove("active");
+            touchControls.classList.remove("active");
+            statusNote.textContent = "A Christmas surprise, delivered";
+            controlNote.textContent = "For someone very special";
+            showOverlay(gift);
+          }
         }
-        drawScene(time, delta);
+        drawScene(time, delta * 1000);
         requestAnimationFrame(frame);
       }
 
       document.querySelector("#play").addEventListener("click", startGame);
+      document.querySelector("#interact").addEventListener("click", interact);
+      document.querySelector("#throw-button").addEventListener("click", throwSnowball);
       document.querySelector("#board").addEventListener("click", () => {
         if (phase !== "sleigh") return;
-        phase = "boarding";
-        rideStarted = performance.now();
         hideOverlay(arrival);
-        statusNote.textContent = "Up above the winter clouds";
-        controlNote.textContent = "The best part is just ahead";
+        rideStarted = performance.now();
+        camera.y = 2.3;
+        setPhase("riding");
+        statusNote.textContent = "Over the rooftops and into the night";
+        controlNote.textContent = "Hang on tight";
       });
       document.querySelector("#again").addEventListener("click", startGame);
 
-      canvas.addEventListener("pointermove", (event) => {
-        pointer = { x: event.clientX, y: event.clientY };
-        positionAim(pointer.x, pointer.y);
-      });
       canvas.addEventListener("pointerdown", (event) => {
-        if (event.button !== 0 || phase !== "aiming") return;
-        pointer = { x: event.clientX, y: event.clientY };
-        positionAim(pointer.x, pointer.y);
-        throwSnowball();
-      });
-      window.addEventListener("keydown", (event) => {
-        if ((event.code === "Space" || event.code === "Enter") && phase === "aiming") {
-          if (event.code === "Space") event.preventDefault();
+        if (event.pointerType === "touch") {
+          touchLook = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+          canvas.setPointerCapture(event.pointerId);
+        } else if (phase === "targets") {
           throwSnowball();
         }
       });
+
+      canvas.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" && touchLook && touchLook.id === event.pointerId) {
+          const dx = event.clientX - touchLook.x;
+          const dy = event.clientY - touchLook.y;
+          if (Math.abs(dx) + Math.abs(dy) > 2) touchLook.moved = true;
+          camera.yaw = clamp(camera.yaw - dx * 0.0048, -1.05, 1.05);
+          camera.pitch = clamp(camera.pitch - dy * 0.0038, -0.45, 0.4);
+          touchLook.x = event.clientX;
+          touchLook.y = event.clientY;
+        } else if (event.pointerType === "mouse" && phase !== "intro" && phase !== "gift") {
+          camera.yaw = clamp((event.clientX / width - 0.5) * 1.45, -1.05, 1.05);
+          camera.pitch = clamp(-0.08 + (height / 2 - event.clientY) / height * 0.8, -0.42, 0.4);
+        }
+      });
+
+      canvas.addEventListener("pointerup", (event) => {
+        if (touchLook && touchLook.id === event.pointerId) {
+          const shouldThrow = phase === "targets" && !touchLook.moved;
+          touchLook = null;
+          if (shouldThrow) throwSnowball();
+        }
+      });
+      canvas.addEventListener("pointercancel", () => { touchLook = null; });
+
+      joystick.addEventListener("pointerdown", (event) => {
+        activeStick = event.pointerId;
+        joystick.setPointerCapture(event.pointerId);
+        moveStick(event);
+      });
+      joystick.addEventListener("pointermove", (event) => {
+        if (activeStick === event.pointerId) moveStick(event);
+      });
+      const resetStick = () => {
+        activeStick = null;
+        joystickInput = { x: 0, y: 0 };
+        stickKnob.style.transform = "translate(-50%, -50%)";
+      };
+      joystick.addEventListener("pointerup", resetStick);
+      joystick.addEventListener("pointercancel", resetStick);
+
+      function moveStick(event) {
+        const rect = joystick.getBoundingClientRect();
+        const max = rect.width * 0.34;
+        const dx = event.clientX - (rect.left + rect.width / 2);
+        const dy = event.clientY - (rect.top + rect.height / 2);
+        const length = Math.hypot(dx, dy);
+        const scale = length > max ? max / length : 1;
+        const x = dx * scale;
+        const y = dy * scale;
+        joystickInput = { x: x / max, y: y / max };
+        stickKnob.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+      }
+
+      window.addEventListener("keydown", (event) => {
+        const key = event.key.toLowerCase();
+        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
+          keys.add(key);
+          event.preventDefault();
+        }
+        if ((key === "e" || key === "enter") && phase !== "intro" && phase !== "gift") interact();
+        if (key === " " && phase === "targets") {
+          event.preventDefault();
+          throwSnowball();
+        }
+      });
+      window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+      window.addEventListener("blur", () => { keys.clear(); resetStick(); });
       window.addEventListener("resize", resize);
 
       resize();
