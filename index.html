@@ -1016,8 +1016,10 @@
             fillPolygon([[-0.31, 2.35 + bob, sZ - 0.06], [0.3, 2.35 + bob, sZ - 0.06], [-0.12, 2.92 + bob, sZ - 0.06]], "#b83230", "#e7bd72", 1.5);
             ellipseAt(project(-0.12, 2.92 + bob, sZ - 0.06), hatTip.scale * 0.08, hatTip.scale * 0.08, "#fff5df");
           }
-          const eye = project(-0.09, 2.18 + bob, sZ - 0.12);
-          if (eye) ellipseAt(eye, eye.scale * 0.025, eye.scale * 0.025, "#3a2a27");
+          for (const eyeX of [-0.09, 0.09]) {
+            const eye = project(eyeX, 2.18 + bob, sZ - 0.12);
+            if (eye) ellipseAt(eye, eye.scale * 0.025, eye.scale * 0.025, "#3a2a27");
+          }
           const nose = project(0, 2.04 + bob, sZ - 0.18);
           if (nose) ellipseAt(nose, nose.scale * 0.055, nose.scale * 0.04, "#d58e72");
         }
@@ -1445,7 +1447,7 @@
           const dy = event.clientY - touchLook.y;
           if (Math.abs(dx) + Math.abs(dy) > 2) touchLook.moved = true;
           if (["presents", "bell", "targets"].includes(phase)) {
-            camera.yaw = clamp(camera.yaw - dx * 0.0048, -1.05, 1.05);
+            camera.yaw = clamp(camera.yaw + dx * 0.0048, -1.05, 1.05);
             camera.pitch = clamp(camera.pitch - dy * 0.0038, -0.45, 0.4);
           }
           touchLook.x = event.clientX;
