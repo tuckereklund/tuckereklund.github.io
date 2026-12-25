@@ -101,6 +101,18 @@
     .pip { width: 8px; height: 8px; border: 1px solid rgb(243 203 120 / 70%); border-radius: 50%; }
     .pip.lit { background: var(--gold); box-shadow: 0 0 10px rgb(243 203 120 / 75%); }
 
+    .scene-fade {
+      position: fixed;
+      z-index: 3.5;
+      inset: 0;
+      background: #0b141d;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .38s ease;
+    }
+
+    .scene-fade.active { opacity: 1; }
+
     .aim {
       position: fixed;
       z-index: 2;
@@ -371,6 +383,7 @@
     <div class="aim" id="aim" aria-hidden="true"></div>
     <div class="message" id="message" role="status" aria-live="polite"></div>
     <button class="interact" id="interact" type="button" hidden>Interact</button>
+    <div class="scene-fade" id="scene-fade" aria-hidden="true"></div>
 
     <div class="touch-controls" id="touch-controls" aria-label="Touch controls">
       <div class="joystick" id="joystick" aria-label="Move joystick" role="application">
@@ -434,6 +447,7 @@
       const hud = document.querySelector("#hud");
       const aim = document.querySelector("#aim");
       const message = document.querySelector("#message");
+      const sceneFade = document.querySelector("#scene-fade");
       const interactButton = document.querySelector("#interact");
       const touchControls = document.querySelector("#touch-controls");
       const joystick = document.querySelector("#joystick");
@@ -464,6 +478,7 @@
         trees.push({ x: -5.2 - offset, z, h: 3.4 + (i % 4) * 0.45, shade: i % 2 });
         trees.push({ x: 5.2 + offset, z: z + 1.1, h: 3.6 + ((i + 2) % 4) * 0.4, shade: (i + 1) % 2 });
       }
+      trees.sort((a, b) => b.z - a.z);
 
       let width = 0;
       let height = 0;
@@ -472,7 +487,13 @@
       let phase = "intro";
       let lastTime = 0;
       let sleighStarted = 0;
+      let boardingStarted = 0;
+      let boardingSleighZ = 0;
+      let boardingCamera = null;
       let rideStarted = 0;
+      let landingStarted = 0;
+      let handoffStarted = 0;
+      let takingStarted = 0;
       let toastTimer = 0;
       let flakes = [];
       let snowballs = [];
@@ -626,9 +647,11 @@
       function drawTree(tree) {
         const base = project(tree.x, 0, tree.z);
         const tip = project(tree.x, tree.h, tree.z);
-        if (!base || !tip || base.depth > 55) return;
+        if (!base || !tip || base.depth < 2.8 || base.depth > 48) return;
         const size = base.y - tip.y;
-        if (size < 2) return;
+        if (size < 2 || size > height * 1.2 || base.x < -size || base.x > width + size) return;
+        const previousAlpha = ctx.globalAlpha;
+        ctx.globalAlpha = clamp((base.depth - 2.8) / 1.4, 0, 1);
         ctx.fillStyle = "#624d3d";
         ctx.fillRect(base.x - size * 0.035, base.y - size * 0.2, size * 0.07, size * 0.2);
         const shades = tree.shade ? ["#17383c", "#1a4241", "#20504a"] : ["#183239", "#1c3c3d", "#24494a"];
@@ -651,6 +674,7 @@
         ctx.moveTo(base.x, tip.y + size * 0.21);
         ctx.lineTo(base.x + size * 0.31, base.y - size * 0.33);
         ctx.stroke();
+        ctx.globalAlpha = previousAlpha;
       }
 
       function drawCabin() {
@@ -754,8 +778,8 @@
 
       function drawSleigh(time) {
         const arrivalProgress = phase === "sleigh" ? clamp((time - sleighStarted) / 3000, 0, 1) : 1;
-        const baseZ = phase === "riding"
-          ? camera.z + 7
+        const baseZ = phase === "boarding"
+          ? boardingSleighZ
           : camera.z + 34 - arrivalProgress * 17;
         const bob = Math.sin(time * 0.0024) * 0.08;
         const z = baseZ;
@@ -771,10 +795,12 @@
 
         const hullTop = project(0, 2.73 + bob, z);
         const hullBottom = project(0, 1.78 + bob, z);
-        const hullGradient = ctx.createLinearGradient(0, hullTop.y, 0, hullBottom.y);
-        hullGradient.addColorStop(0, "#ca5947");
-        hullGradient.addColorStop(0.52, "#a33431");
-        hullGradient.addColorStop(1, "#661f25");
+        const hullGradient = hullTop && hullBottom ? ctx.createLinearGradient(0, hullTop.y, 0, hullBottom.y) : "#982f2e";
+        if (typeof hullGradient !== "string") {
+          hullGradient.addColorStop(0, "#ca5947");
+          hullGradient.addColorStop(0.52, "#a33431");
+          hullGradient.addColorStop(1, "#661f25");
+        }
         fillPolygon([
           [-1.7, 2.03 + bob, z], [-1.48, 1.78 + bob, z], [1.08, 1.78 + bob, z],
           [1.68, 2.02 + bob, z], [1.37, 2.2 + bob, z], [0.98, 2.73 + bob, z],
@@ -884,6 +910,143 @@
         strokeWorld([[-1.5, 2.92, z - 0.08], [-0.8, 2.9, z - 0.65], [0, 2.92, z - 1.2], [0.8, 2.9, z - 0.65], [1.5, 2.92, z - 0.08]], "#a7814e", 1.8);
       }
 
+      function drawRideView(time) {
+        const teamZ = camera.z + 6.5;
+        const deerXs = [-1.25, -0.42, 0.42, 1.25];
+        for (const [index, deerX] of deerXs.entries()) {
+          const deerZ = teamZ + (index % 2) * 0.3;
+          const bob = Math.sin(time * 0.012 + index * 1.8) * 0.05;
+          const body = project(deerX, 2.9 + bob, deerZ);
+          if (!body || body.depth < 1.5) continue;
+          const scale = body.scale;
+          const coat = ctx.createRadialGradient(body.x - scale * 0.1, body.y - scale * 0.1, 1, body.x, body.y, scale * 0.45);
+          coat.addColorStop(0, "#a9794d");
+          coat.addColorStop(0.7, "#704a32");
+          coat.addColorStop(1, "#3d2c25");
+          ellipseAt(body, scale * 0.31, scale * 0.19, coat, "#d4b274", 1);
+          const neck = project(deerX, 3.13 + bob, deerZ + 0.22);
+          const head = project(deerX, 3.39 + bob, deerZ + 0.52);
+          if (!neck || !head) continue;
+          strokeWorld([[deerX, 2.98 + bob, deerZ + 0.12], [deerX, 3.24 + bob, deerZ + 0.38]], "#815637", Math.max(2, scale * 0.15));
+          ellipseAt(head, head.scale * 0.15, head.scale * 0.18, "#765038", "#d0ad70", 1);
+          for (const side of [-1, 1]) {
+            const hip = project(deerX + side * 0.16, 2.77 + bob, deerZ);
+            const hoof = project(deerX + side * 0.2, 2.34 + bob + Math.sin(time * 0.018 + index + side) * 0.08, deerZ + 0.08);
+            if (hip && hoof) strokeWorld([[deerX + side * 0.16, 2.77 + bob, deerZ], [deerX + side * 0.2, 2.34 + bob + Math.sin(time * 0.018 + index + side) * 0.08, deerZ + 0.08]], "#503b2b", Math.max(1.5, hoof.scale * 0.035));
+          }
+          const antlerBase = project(deerX, 3.5 + bob, deerZ + 0.46);
+          const antlerTip = project(deerX + (index % 2 ? 0.16 : -0.16), 4.0 + bob, deerZ + 0.5);
+          if (antlerBase && antlerTip) {
+            ctx.strokeStyle = "#ccb384";
+            ctx.lineWidth = Math.max(1, antlerTip.scale * 0.022);
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(antlerBase.x, antlerBase.y);
+            ctx.lineTo(antlerTip.x, antlerTip.y);
+            ctx.lineTo(antlerTip.x - antlerTip.scale * 0.11, antlerTip.y - antlerTip.scale * 0.1);
+            ctx.moveTo(antlerTip.x, antlerTip.y);
+            ctx.lineTo(antlerTip.x + antlerTip.scale * 0.12, antlerTip.y - antlerTip.scale * 0.09);
+            ctx.stroke();
+          }
+          strokeWorld([[deerX, 2.96, deerZ - 0.16], [deerX, 2.92, camera.z + 1.9]], "#b18b52", 1.5);
+        }
+
+        strokeWorld([[-1.1, 1.9, camera.z + 1.1], [-0.8, 2.25, camera.z + 3.2], [-0.5, 2.85, teamZ + 0.2]], "#8f6c43", 2);
+        strokeWorld([[1.1, 1.9, camera.z + 1.1], [0.8, 2.25, camera.z + 3.2], [0.5, 2.85, teamZ + 0.2]], "#8f6c43", 2);
+
+        const seatGradient = ctx.createLinearGradient(0, height * 0.86, 0, height);
+        seatGradient.addColorStop(0, "#9d322d");
+        seatGradient.addColorStop(0.28, "#6d2727");
+        seatGradient.addColorStop(1, "#172632");
+        ctx.fillStyle = seatGradient;
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(0, height * 0.94);
+        ctx.quadraticCurveTo(width * 0.5, height * 0.83, width, height * 0.94);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#e3c272";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.94);
+        ctx.quadraticCurveTo(width * 0.5, height * 0.83, width, height * 0.94);
+        ctx.stroke();
+      }
+
+      function drawGiftBox(x, y, z, size) {
+        const half = size / 2;
+        const near = z - size * 0.22;
+        const far = z + size * 0.22;
+        const bottom = y - half;
+        const top = y + half;
+        fillPolygon([[x + half, bottom, near], [x + half, bottom, far], [x + half, top, far], [x + half, top, near]], "#842b2d", "#e7c576", 1);
+        fillPolygon([[x - half, top, near], [x + half, top, near], [x + half, top, far], [x - half, top, far]], "#d76651", "#f0d48a", 1);
+        fillPolygon([[x - half, bottom, near], [x + half, bottom, near], [x + half, top, near], [x - half, top, near]], "#b83c36", "#f0d48a", 1);
+        fillPolygon([[x - size * 0.1, bottom, near - 0.01], [x + size * 0.1, bottom, near - 0.01], [x + size * 0.1, top, near - 0.01], [x - size * 0.1, top, near - 0.01]], "#f0d48a");
+        fillPolygon([[x - half, y - size * 0.1, near - 0.02], [x + half, y - size * 0.1, near - 0.02], [x + half, y + size * 0.1, near - 0.02], [x - half, y + size * 0.1, near - 0.02]], "#f0d48a");
+        return project(x, y, near);
+      }
+
+      function drawSantaHandoff(time) {
+        const sZ = camera.z + 4.7;
+        const offer = phase === "taking" ? 1 : clamp((time - handoffStarted) / 1800, 0, 1);
+        const take = phase === "taking" ? clamp((time - takingStarted) / 1100, 0, 1) : 0;
+        const bob = Math.sin(time * 0.002) * 0.025;
+        const body = project(0, 1.14 + bob, sZ);
+        if (body) {
+          const coat = ctx.createRadialGradient(body.x - body.scale * 0.12, body.y - body.scale * 0.18, 1, body.x, body.y, body.scale * 0.64);
+          coat.addColorStop(0, "#d65b47");
+          coat.addColorStop(0.72, "#a82f2e");
+          coat.addColorStop(1, "#642128");
+          ellipseAt(body, body.scale * 0.48, body.scale * 0.63, coat, "#e6c273", 1.5);
+        }
+
+        const head = project(0, 2.14 + bob, sZ - 0.06);
+        if (head) {
+          const skin = ctx.createRadialGradient(head.x - head.scale * 0.04, head.y - head.scale * 0.07, 1, head.x, head.y, head.scale * 0.26);
+          skin.addColorStop(0, "#f5d2ad");
+          skin.addColorStop(1, "#c98f70");
+          ellipseAt(head, head.scale * 0.26, head.scale * 0.29, skin, "#f2dfbf", 1);
+          const beard = project(0, 1.9 + bob, sZ - 0.1);
+          if (beard) ellipseAt(beard, beard.scale * 0.3, beard.scale * 0.22, "#f4f0e5", "#d6d2c7", 1);
+          const hatBase = project(0, 2.38 + bob, sZ - 0.06);
+          const hatTip = project(-0.12, 2.92 + bob, sZ - 0.06);
+          if (hatBase && hatTip) {
+            fillPolygon([[-0.31, 2.35 + bob, sZ - 0.06], [0.3, 2.35 + bob, sZ - 0.06], [-0.12, 2.92 + bob, sZ - 0.06]], "#b83230", "#e7bd72", 1.5);
+            ellipseAt(project(-0.12, 2.92 + bob, sZ - 0.06), hatTip.scale * 0.08, hatTip.scale * 0.08, "#fff5df");
+          }
+          const eye = project(-0.09, 2.18 + bob, sZ - 0.12);
+          if (eye) ellipseAt(eye, eye.scale * 0.025, eye.scale * 0.025, "#3a2a27");
+          const nose = project(0, 2.04 + bob, sZ - 0.18);
+          if (nose) ellipseAt(nose, nose.scale * 0.055, nose.scale * 0.04, "#d58e72");
+        }
+
+        const giftZ = camera.z + 3.45 - offer * 1.2 - take * 0.45;
+        const giftX = 0.46 - offer * 0.34 + take * 0.12;
+        const giftY = 1.57 - take * 0.02;
+        strokeWorld([[0.35, 1.55 + bob, sZ - 0.25], [0.52 - offer * 0.4, 1.52, giftZ + 0.35]], "#a93431", 7);
+        strokeWorld([[0.35, 1.55 + bob, sZ - 0.25], [0.52 - offer * 0.4, 1.52, giftZ + 0.35]], "#e3c273", 1.5);
+        const present = drawGiftBox(giftX, giftY, giftZ, 0.55 + take * 0.04);
+        if (present) ellipseAt(project(giftX + 0.36, giftY, giftZ + 0.15), present.scale * 0.11, present.scale * 0.09, "#f1d59a", "#b28a4c", 1);
+
+        if (phase === "taking") {
+          ctx.save();
+          ctx.strokeStyle = "#d4d7cc";
+          ctx.lineWidth = Math.max(10, width * 0.035);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(width * 0.82, height * 1.04);
+          ctx.quadraticCurveTo(width * 0.68, height * 0.83, width * 0.53, height * 0.69);
+          ctx.stroke();
+          ctx.fillStyle = "#eee9dc";
+          ctx.beginPath();
+          ctx.arc(width * 0.53, height * 0.69, Math.min(width, height) * 0.055, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
       function drawFirstPersonHand() {
         if (phase !== "targets") return;
         const baseX = width * 0.72;
@@ -979,14 +1142,16 @@
       function drawScene(time, delta) {
         drawSky();
         drawGround();
-        trees.sort((a, b) => b.z - a.z).forEach(drawTree);
+        trees.forEach(drawTree);
         drawCabin();
         presents.forEach(drawPresent);
         if (phase === "bell") drawBell();
-        if (phase === "targets" || phase === "sleigh" || phase === "riding") {
+        if (phase === "targets" || phase === "sleigh") {
           targets.forEach((target, index) => drawTarget(target, index, time));
         }
-        if (phase === "sleigh" || phase === "riding") drawSleigh(time);
+        if (phase === "sleigh" || phase === "boarding") drawSleigh(time);
+        if (phase === "riding" || phase === "landing") drawRideView(time);
+        if (phase === "handoff" || phase === "taking") drawSantaHandoff(time);
 
         for (const flake of flakes) {
           flake.y += flake.speed * delta / 1000;
@@ -1031,9 +1196,25 @@
           objectiveTitle.textContent = "Runway targets";
           objectiveProgress.textContent = `${hitCount} / 3`;
           pips.forEach((pip, index) => pip.classList.toggle("lit", index < hitCount));
+        } else if (phase === "boarding") {
+          objectiveTitle.textContent = "Boarding the sleigh";
+          objectiveProgress.textContent = "HOP IN";
+          pips.forEach((pip) => pip.classList.add("lit"));
+        } else if (phase === "riding") {
+          objectiveTitle.textContent = "Sleigh ride";
+          objectiveProgress.textContent = "EN ROUTE";
+          pips.forEach((pip) => pip.classList.add("lit"));
+        } else if (phase === "landing") {
+          objectiveTitle.textContent = "Touching down";
+          objectiveProgress.textContent = "NORTH POLE";
+          pips.forEach((pip) => pip.classList.add("lit"));
+        } else if (phase === "handoff" || phase === "taking") {
+          objectiveTitle.textContent = "Santa’s last stop";
+          objectiveProgress.textContent = phase === "taking" ? "TAKING IT" : "ONE GIFT";
+          pips.forEach((pip) => pip.classList.add("lit"));
         } else {
           objectiveTitle.textContent = "North Pole express";
-          objectiveProgress.textContent = phase === "riding" ? "EN ROUTE" : "READY";
+          objectiveProgress.textContent = "READY";
           pips.forEach((pip) => pip.classList.add("lit"));
         }
       }
@@ -1066,6 +1247,8 @@
           if (nearest) label = "Pick up the present · E";
         } else if (phase === "bell" && distanceTo(bell) < 2.5) {
           label = "Ring the runway bell · E";
+        } else if (phase === "handoff" && performance.now() - handoffStarted >= 1800) {
+          label = "Take Santa’s present · E";
         }
         interactButton.textContent = label;
         interactButton.hidden = !label;
@@ -1077,7 +1260,7 @@
         phase = next;
         updateObjective();
         updateInteraction();
-        aim.classList.toggle("active", phase === "targets");
+        aim.classList.toggle("active", !["intro", "gift", "landing", "handoff", "taking"].includes(phase));
         touchControls.classList.toggle("active", ["presents", "bell", "targets"].includes(phase));
       }
 
@@ -1124,6 +1307,11 @@
           statusNote.textContent = "Aim at the targets and throw snowballs";
           controlNote.textContent = isTouch ? "Swipe to aim · tap THROW SNOWBALL" : "Move the mouse to aim · click to throw";
           showToast("The runway lights are next!");
+        } else if (phase === "handoff" && performance.now() - handoffStarted >= 1800) {
+          takingStarted = performance.now();
+          setPhase("taking");
+          statusNote.textContent = "Santa is handing you your present";
+          controlNote.textContent = "A little something from Tucker";
         }
       }
 
@@ -1176,17 +1364,52 @@
         const delta = Math.min((time - (lastTime || time)) / 1000, 0.05);
         lastTime = time;
         updateMovement(delta);
+        if (phase === "boarding") {
+          const progress = clamp((time - boardingStarted) / 2100, 0, 1);
+          const eased = 1 - (1 - progress) ** 3;
+          camera.x = boardingCamera.x * (1 - eased);
+          camera.z = boardingCamera.z + (boardingSleighZ - 4.5 - boardingCamera.z) * eased;
+          camera.y = boardingCamera.y + (2.05 - boardingCamera.y) * eased;
+          camera.yaw = 0;
+          camera.pitch = -0.06;
+          if (progress === 1) {
+            rideStarted = time;
+            setPhase("riding");
+            statusNote.textContent = "You’re aboard—hold on!";
+            controlNote.textContent = "Santa’s team is taking off";
+          }
+        }
         if (phase === "riding") {
           camera.z += delta * 7.6;
-          camera.y += (2.4 - camera.y) * Math.min(1, delta * 1.5);
-          if (time - rideStarted > 5200) {
-            setPhase("gift");
-            hud.classList.remove("active");
-            touchControls.classList.remove("active");
-            statusNote.textContent = "A Christmas surprise, delivered";
-            controlNote.textContent = "For someone very special";
-            showOverlay(gift);
+          camera.y += (2.15 - camera.y) * Math.min(1, delta * 1.5);
+          if (time - rideStarted > 4400) {
+            landingStarted = time;
+            setPhase("landing");
+            sceneFade.classList.add("active");
+            statusNote.textContent = "Touching down at the North Pole";
+            controlNote.textContent = "Santa has one last present for you";
           }
+        }
+        if (phase === "landing" && time - landingStarted > 700) {
+          camera.x = 0;
+          camera.y = 1.65;
+          camera.z = 18;
+          camera.yaw = 0;
+          camera.pitch = -0.06;
+          handoffStarted = time;
+          setPhase("handoff");
+          statusNote.textContent = "Santa has one last present for you";
+          controlNote.textContent = "Take it when he offers it";
+        }
+        if (phase === "handoff") updateInteraction();
+        if (phase === "handoff" && time - handoffStarted > 250) sceneFade.classList.remove("active");
+        if (phase === "taking" && time - takingStarted > 1100) {
+          setPhase("gift");
+          hud.classList.remove("active");
+          touchControls.classList.remove("active");
+          statusNote.textContent = "A Christmas surprise, delivered";
+          controlNote.textContent = "Merry Christmas";
+          showOverlay(gift);
         }
         drawScene(time, delta * 1000);
         requestAnimationFrame(frame);
@@ -1198,11 +1421,12 @@
       document.querySelector("#board").addEventListener("click", () => {
         if (phase !== "sleigh") return;
         hideOverlay(arrival);
-        rideStarted = performance.now();
-        camera.y = 2.3;
-        setPhase("riding");
-        statusNote.textContent = "Over the rooftops and into the night";
-        controlNote.textContent = "Hang on tight";
+        boardingStarted = performance.now();
+        boardingCamera = { x: camera.x, y: camera.y, z: camera.z };
+        boardingSleighZ = camera.z + 17;
+        setPhase("boarding");
+        statusNote.textContent = "Climbing aboard Santa’s sleigh";
+        controlNote.textContent = "The reindeer are ready to fly";
       });
       document.querySelector("#again").addEventListener("click", startGame);
 
@@ -1220,11 +1444,13 @@
           const dx = event.clientX - touchLook.x;
           const dy = event.clientY - touchLook.y;
           if (Math.abs(dx) + Math.abs(dy) > 2) touchLook.moved = true;
-          camera.yaw = clamp(camera.yaw - dx * 0.0048, -1.05, 1.05);
-          camera.pitch = clamp(camera.pitch - dy * 0.0038, -0.45, 0.4);
+          if (["presents", "bell", "targets"].includes(phase)) {
+            camera.yaw = clamp(camera.yaw - dx * 0.0048, -1.05, 1.05);
+            camera.pitch = clamp(camera.pitch - dy * 0.0038, -0.45, 0.4);
+          }
           touchLook.x = event.clientX;
           touchLook.y = event.clientY;
-        } else if (event.pointerType === "mouse" && phase !== "intro" && phase !== "gift") {
+        } else if (event.pointerType === "mouse" && ["presents", "bell", "targets"].includes(phase)) {
           camera.yaw = clamp((event.clientX / width - 0.5) * 1.45, -1.05, 1.05);
           camera.pitch = clamp(-0.08 + (height / 2 - event.clientY) / height * 0.8, -0.42, 0.4);
         }
